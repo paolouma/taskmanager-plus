@@ -13,6 +13,7 @@
 进程、CPU、内存、磁盘、网络数据均来自本机 `psutil` 每秒采样，界面为 Qt 原生窗口 —— **不打开浏览器、不依赖 WebView 内核、无控制台黑窗**。
 
 ---
+<img width="1120" height="790" alt="ScreenShot_2026-12-23_125253_418" src="https://github.com/user-attachments/assets/636d02be-bb81-4e63-977c-dcb92aca6429" />
 
 ## ✨ 功能
 
