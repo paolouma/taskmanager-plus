@@ -1,4 +1,4 @@
-# 任务管理器 Plus（Task Manager Plus）
+# 网络管理器 Plus（Task Manager Plus）
 
 ![Windows](https://img.shields.io/badge/平台-Windows%2010%2F11-0078D6)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB)
