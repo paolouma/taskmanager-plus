@@ -1,0 +1,22 @@
+# build outputs
+TaskManagerPlus.exe
+*.spec
+_build/
+build/
+dist/
+__pycache__/
+*.py[cod]
+.venv/
+_buildenv/
+
+# runtime-generated data
+blocklist.json
+speedtest_history.json
+.write_probe
+tmp_*.json
+
+# editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

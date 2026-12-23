@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>任务管理器 Plus · 总网速 &amp; 网速测试</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="desktop">
+  <div class="window">
+    <!-- title bar -->
+    <div class="titlebar">
+      <div class="tb-left"><span class="tb-icon">▦</span></div>
+      <div class="tb-right">
+        <button class="tb-btn" title="最小化" data-win="min">─</button>
+        <button class="tb-btn" title="最大化" data-win="max">□</button>
+        <button class="tb-btn close" title="关闭（仅隐藏窗口，服务仍在运行）" data-win="close">✕</button>
+      </div>
+    </div>
+
+    <!-- 顶部文字已移除：仅保留两个图标选项卡 -->
+    <div class="tabbar">
+      <button class="tab processes active" data-tab="processes" title="进程"></button>
+      <button class="tab perf" data-tab="perf" title="性能 · 总网速曲线"></button>
+    </div>
+
+    <!-- ============ 优化点 1：总网速显示 ============ -->
+    <div class="netbar" id="netbar">
+      <div class="netbar-tag">★ 增强</div>
+      <div class="netbar-title">
+        <div class="nb-label">总网速 <span class="nb-sub">实时 · 全部网卡合计</span></div>
+        <div class="nb-big">
+          <span class="nb-down">↓ <b id="totalDown">0.00</b> <i id="unitDown">Mbps</i></span>
+          <span class="nb-up">↑ <b id="totalUp">0.00</b> <i id="unitUp">Mbps</i></span>
+        </div>
+      </div>
+      <canvas id="spark" width="260" height="46" title="最近 60 秒下行/上行速率曲线"></canvas>
+      <div class="netbar-meta">
+        <div><span>峰值下行</span><b id="peakDown">0.00 Mbps</b></div>
+        <div><span>本次会话流量</span><b id="sessionTraffic">0 MB</b></div>
+        <div><span>带宽利用率</span><b id="utilization">—</b></div>
+      </div>
+      <div class="netbar-actions">
+        <!-- ============ 优化点 2：测速小工具 ============ -->
+        <button class="btn primary" id="btnSpeed">🚀 测试网速</button>
+        <button class="btn" id="btnPause" title="暂停/继续刷新">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <!-- processes page -->
+    <div class="page active" id="page-processes">
+      <div class="toolrow">
+        <div class="searchbox"><span>🔍</span><input id="search" type="text" placeholder="搜索进程名称或 PID" autocomplete="off"></div>
+        <span class="hint" id="procHint">正在读取系统数据…</span>
+        <label class="chk"><input type="checkbox" id="heatChk" checked> 热度底色</label>
+      </div>
+      <div class="tablewrap" id="tablewrap">
+        <table class="tm-table">
+          <colgroup>
+            <col style="width:30%"><col style="width:8%"><col style="width:9%"><col style="width:11%">
+            <col style="width:11%"><col style="width:9%"><col style="width:8%"><col style="width:14%">
+          </colgroup>
+          <thead>
+            <tr id="headRow">
+              <th class="l">名称 <span class="sortarrow" data-sort="name"></span></th>
+              <th class="l">状态 <span class="sortarrow" data-sort="status"></span></th>
+              <th class="r" data-sort="cpu">CPU <span class="sortarrow"></span></th>
+              <th class="r" data-sort="mem">内存 <span class="sortarrow"></span></th>
+              <th class="r" data-sort="disk">磁盘 <span class="sortarrow"></span></th>
+              <th class="r" data-sort="net">网络 <span class="sortarrow"></span></th>
+              <th class="r" data-sort="gpu">GPU <span class="sortarrow"></span></th>
+              <th class="l">GPU 引擎</th>
+            </tr>
+            <tr class="summary-row" id="summaryRow">
+              <td colspan="2"></td>
+              <td class="r" id="sumCpu">0%</td>
+              <td class="r" id="sumMem">0%</td>
+              <td class="r" id="sumDisk">0 MB/秒</td>
+              <td class="r" id="sumNet">0%</td>
+              <td class="r" id="sumGpu">—</td>
+              <td></td>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty" id="emptyHint" style="display:none">没有匹配的进程</div>
+      </div>
+    </div>
+
+    <!-- performance page -->
+    <div class="page" id="page-perf">
+      <div class="perf-grid" id="perfGrid"></div>
+      <div class="perf-panel">
+        <div class="pp-head"><b>网络适配器</b><span>按当前流量排序 · 合计即顶部「总网速」</span></div>
+        <table class="nic-table"><thead><tr><th>适配器</th><th>下行</th><th>上行</th><th>占用</th></tr></thead><tbody id="nicBody"></tbody></table>
+      </div>
+      <div class="perf-note">说明：本页曲线来自本机 psutil 每秒采样；「网络」利用率 = 当前总速率 ÷ 最近一次测速得到的下行带宽。</div>
+    </div>
+
+    <!-- placeholder page -->
+    <div class="page" id="page-other">
+      <div class="placeholder">
+        <div class="ph-icon">▦</div>
+        <h3 id="phTitle">应用历史记录</h3>
+        <p>本增强版聚焦「进程 / 性能」页与两项新增功能：总网速显示、网速测试小工具。<br>该页功能请继续使用 Windows 系统任务管理器。</p>
+        <button class="btn primary" id="btnOpenTm">打开系统任务管理器</button>
+      </div>
+    </div>
+
+    <!-- footer -->
+    <div class="statusbar">
+      <button class="btn small" id="btnLess">简略信息(D)</button>
+      <span class="sb-info" id="sbInfo">进程 0 · CPU 0% · 内存 0%</span>
+      <span class="sb-net" id="sbNet">↓ 0 Mbps　↑ 0 Mbps</span>
+      <button class="btn small danger" id="btnKill">结束任务(E)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 优化点 2：测速面板 ============ -->
+<div class="overlay" id="overlay" style="display:none">
+  <div class="speedwin">
+    <div class="sw-title"><span>🚀 网速测试小工具</span><button id="swClose">✕</button></div>
+    <div class="sw-body">
+      <div class="sw-metrics">
+        <div class="metric"><span>延迟 Ping</span><b id="mPing">—</b><i>ms</i></div>
+        <div class="metric"><span>抖动</span><b id="mJitter">—</b><i>ms</i></div>
+        <div class="metric down"><span>下行带宽</span><b id="mDown">—</b><i>Mbps</i></div>
+        <div class="metric up"><span>上行带宽</span><b id="mUp">—</b><i>Mbps</i></div>
+      </div>
+      <div class="sw-progress">
+        <div class="sw-phase"><span id="swPhase">就绪，点击「开始测速」</span><span id="swPct">0%</span></div>
+        <div class="bar"><div class="bar-fill" id="swBar"></div></div>
+      </div>
+      <div class="sw-actions">
+        <button class="btn primary" id="swStart">开始测速</button>
+        <button class="btn" id="swStop" disabled>停止</button>
+        <span class="sw-tip" id="swTip">节点：speed.cloudflare.com · 约 20~30 秒 · 测速会短暂占用带宽</span>
+      </div>
+      <div class="sw-verdict" id="swVerdict">测速完成后将给出带宽评级与等效下载速度。</div>
+      <div class="sw-cols">
+        <div class="sw-logwrap"><div class="sw-sub">实时日志</div><div class="sw-log" id="swLog"></div></div>
+        <div class="sw-histwrap"><div class="sw-sub">历史记录（最近 10 次）</div>
+          <table class="hist-table"><thead><tr><th>时间</th><th>Ping</th><th>下行</th><th>上行</th></tr></thead><tbody id="histBody"></tbody></table>
+        </div>
+      </div>
+      <div class="sw-foot">口径：延迟为 8 次 HTTP RTT 中位值（剔除超时重连样本）；下行 6 并发 × 8s、上行 3 并发 × 6s 的实测字节数折算 Mbps。结果为当前网络状态下的参考值，不等同于运营商签约带宽。</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
